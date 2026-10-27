@@ -53,6 +53,14 @@ Third-party model assets
 - License: MIT License.
 - The General model is the preferred subject-mask asset; `birefnet_lite_fp16.onnx` remains the low-resource fallback. Both are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
 
+- File: runtime model `birefnet-lite-512-fp32.onnx`
+- Purpose: local subject/background segmentation where the subject model runs at 512: the whole frame locates the subject, then the subject's box is drawn again at the graph's full input
+- SHA256: `d14251e9421cf9e92cd27281109a47b8e4e45fa7a32cf2fc34a080af69f01471`
+- Source: the `ZhengPeng7/BiRefNet_lite` weights on Hugging Face at revision `aa62cd87eafb9cc43056d08ef3615a14628b831d`, exported to ONNX (opset 17, FP32, fixed 1x3x512x512 input) with PyTorch 2.9.1. torchvision's `deform_conv2d` is replaced for the export by the same bilinear sampling written with `grid_sample` and `matmul`; on the whole model its output differs from torchvision's by at most 6.0e-05.
+- Paper: Zheng Peng et al., "Bilateral Reference for High-Resolution Dichotomous Image Segmentation", https://arxiv.org/abs/2401.03407
+- License: MIT License.
+- The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+
 - File: runtime model `rvm_mobilenetv3_fp32.onnx`
 - Purpose: light-tier human alpha matting for the subject mask producer on machines whose BiRefNet matting graph resolves on CPU
 - SHA256: `88d4531297118f595bf2fd60f6f566aec2e559393802d1f436c380f0cbbd2828`

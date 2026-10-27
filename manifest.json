@@ -131,6 +131,12 @@
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/birefnet_lite_fp16.onnx"
         },
         {
+          "name": "birefnet-lite-512-fp32.onnx",
+          "size": 181171019,
+          "sha256": "d14251e9421cf9e92cd27281109a47b8e4e45fa7a32cf2fc34a080af69f01471",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-lite-512-fp32.onnx"
+        },
+        {
           "name": "depth-anything-v2-small-fp16.onnx",
           "size": 50563960,
           "sha256": "10d35ac4e5e705a6d2bcbcb7685e11846fc02e2658cc61ac3a7c6984bb807e11",
