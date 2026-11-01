@@ -234,6 +234,66 @@
         }
       ],
       "title": "Windows x64 ONNX Runtime 1.24.2"
+    },
+    {
+      "tag": "v2-windows-runtime",
+      "assets": [
+        {
+          "name": "onnxruntime-win-x64-gpu_cuda13-1.31.1.zip",
+          "size": 309101542,
+          "sha256": "6c64508de9c04f9d938297287e9d81fa47a2fbbb30cc04e6fac0db88f6cb68c1",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-windows-runtime/onnxruntime-win-x64-gpu_cuda13-1.31.1.zip"
+        },
+        {
+          "name": "redlnx-onnxruntime-windows-x64-directml-1.31.1.zip",
+          "size": 17252325,
+          "sha256": "179ca7485f0bf6af7bd7899505bf1164b8bbd97f106b5c495266a805e10c71ca",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-windows-runtime/redlnx-onnxruntime-windows-x64-directml-1.31.1.zip"
+        },
+        {
+          "name": "redlnx-onnxruntime-windows-x64-webgpu-1.31.1.zip",
+          "size": 19163282,
+          "sha256": "1eb67098882a2144cf12bad349e69e8ab3698da9a7f0a0d800f748379ccde28c",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-windows-runtime/redlnx-onnxruntime-windows-x64-webgpu-1.31.1.zip"
+        }
+      ],
+      "title": "Windows x64 ONNX Runtime 1.31.1"
+    },
+    {
+      "tag": "v2",
+      "assets": [
+        {
+          "name": "NOTICE.txt",
+          "size": 2119,
+          "sha256": "3a9873461b24ae49d8dbe823c0f8d05f2a1e1a4541b0d8dfeadc0024c6dece0b",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2/NOTICE.txt"
+        },
+        {
+          "name": "NVIDIA-CUDA-LICENSE.txt",
+          "size": 64653,
+          "sha256": "8e37c8cb2a11b6c2deb0c6dad224f0a79a7d9b5ffbef9cd716770a1ebb8fbc2b",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2/NVIDIA-CUDA-LICENSE.txt"
+        },
+        {
+          "name": "NVIDIA-CUDNN-LICENSE.txt",
+          "size": 29967,
+          "sha256": "9b75684520e329b444749016d7eb4c9ae7395633676cf1c94f59531df75d6467",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2/NVIDIA-CUDNN-LICENSE.txt"
+        },
+        {
+          "name": "cuda13-win-x64.zip",
+          "size": 912269982,
+          "sha256": "6ad15bd0c923e79b244bd756ae93e8ff73fad1eb61875cbb5da22d1d337c6d5d",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2/cuda13-win-x64.zip"
+        },
+        {
+          "name": "cudnn9-cuda13-win-x64.zip",
+          "size": 417403905,
+          "sha256": "b8f6681b1ea295b2f99ae21d6f00101eb69105af467f7cc2a6688f22b7952997",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2/cudnn9-cuda13-win-x64.zip"
+        }
+      ],
+      "title": "Windows x64 CUDA 13 and cuDNN 9"
     }
   ]
 }
