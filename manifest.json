@@ -294,6 +294,54 @@
         }
       ],
       "title": "Windows x64 CUDA 13 and cuDNN 9"
+    },
+    {
+      "tag": "v2-linux-runtime",
+      "assets": [
+        {
+          "name": "redlnx-onnxruntime-linux-x64-webgpu-1.31.1.tar.zst",
+          "size": 16733104,
+          "sha256": "d815b063d38c05c51aff5ef50b388773bfe0aa49e665a9aac11e2ac6295d97f1",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-linux-runtime/redlnx-onnxruntime-linux-x64-webgpu-1.31.1.tar.zst"
+        }
+      ],
+      "title": "Linux x64 ONNX Runtime 1.31.1 WebGPU"
+    },
+    {
+      "tag": "v2-linux-cuda",
+      "assets": [
+        {
+          "name": "NOTICE.txt",
+          "size": 4351,
+          "sha256": "fde043fd3f944d83a5d2b528201cc3aacf247878a90c520753635e832008496f",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-linux-cuda/NOTICE.txt"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "size": 318,
+          "sha256": "b42ddc7370ed319d4fe817b6c3e15600e3c0bb20680a1d68009a2c47717ae52b",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-linux-cuda/SHA256SUMS.txt"
+        },
+        {
+          "name": "redlnx-onnxruntime-linux-x64-cuda-1.31.1.tar.zst",
+          "size": 198979128,
+          "sha256": "925587c9894f73e1b099dfab59be7846e45a15c2ccac6dbaf2f6045017a76b9a",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-linux-cuda/redlnx-onnxruntime-linux-x64-cuda-1.31.1.tar.zst"
+        },
+        {
+          "name": "redlnx-cuda13-linux-x64.tar.zst",
+          "size": 670798696,
+          "sha256": "2e124f165f2e7de903b207fa2e2548171c4855fb886686c93b6231a377746c56",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-linux-cuda/redlnx-cuda13-linux-x64.tar.zst"
+        },
+        {
+          "name": "redlnx-cudnn9-cuda13-linux-x64.tar.zst",
+          "size": 324539705,
+          "sha256": "25e0abb1317d82fb098bdc42ea24629fdc8458b3faed70cb191ba017e7410702",
+          "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-linux-cuda/redlnx-cudnn9-cuda13-linux-x64.tar.zst"
+        }
+      ],
+      "title": "Linux x64 ONNX Runtime 1.31.1 CUDA"
     }
   ]
 }
