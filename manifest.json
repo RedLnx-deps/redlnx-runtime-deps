@@ -107,10 +107,58 @@
       "tag": "v1-models",
       "assets": [
         {
+          "name": "birefnet-dynamic-512-fp16.onnx",
+          "size": 478583534,
+          "sha256": "aec798e8ee8d816956c589e7163446d3d5d2cbb5e117082179a16ac3b0e8e1e4",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-dynamic-512-fp16.onnx"
+        },
+        {
+          "name": "birefnet-general-fp16-webgpu.onnx",
+          "size": 488532602,
+          "sha256": "0da495879ec1ca03d7a8f876ec7da72a5b60cf3cfae264c9f41bce904575ec3d",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-general-fp16-webgpu.onnx"
+        },
+        {
           "name": "birefnet-general-fp16.onnx",
           "size": 489666272,
           "sha256": "3654c741eb80bd926ada8fed1713b506ccf8d30eb1f6487e87eb9f234f33df09",
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/birefnet-general-fp16.onnx"
+        },
+        {
+          "name": "birefnet-hr-matting-1024-fp16.onnx",
+          "size": 541359698,
+          "sha256": "09526f688c23fbb5d590f9c4f70823dbb9690269702d86eecde90aed9bf370ce",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-hr-matting-1024-fp16.onnx"
+        },
+        {
+          "name": "birefnet-hr-matting-1024.onnx",
+          "size": 958369226,
+          "sha256": "b37f9d36287ab16eb771c45fbb3f23986d79bf268743308d51c306883327a9d9",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-hr-matting-1024.onnx"
+        },
+        {
+          "name": "birefnet-lite-512-fp32.onnx",
+          "size": 181171019,
+          "sha256": "d14251e9421cf9e92cd27281109a47b8e4e45fa7a32cf2fc34a080af69f01471",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-lite-512-fp32.onnx"
+        },
+        {
+          "name": "birefnet-matting-fp16-gather.onnx",
+          "size": 638219951,
+          "sha256": "4395dedf8d0f2e14defa243235914f944d559553909d53feccb03f5be083ae0b",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-matting-fp16-gather.onnx"
+        },
+        {
+          "name": "birefnet-matting-fp16-ln32.onnx",
+          "size": 637909473,
+          "sha256": "c2ab7c9ca41bf00afbb2dcb938c22fe65876b7a6d0252c8aa43886e82d3dd248",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-matting-fp16-ln32.onnx"
+        },
+        {
+          "name": "birefnet-matting-fp16.onnx",
+          "size": 637311566,
+          "sha256": "355a76c0c68f6a896a11c566765e0f57bbb732c5cb1b8518a0f7cf4b87b84d68",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-matting-fp16.onnx"
         },
         {
           "name": "birefnet-matting-fp32.onnx",
@@ -131,10 +179,10 @@
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/birefnet_lite_fp16.onnx"
         },
         {
-          "name": "birefnet-lite-512-fp32.onnx",
-          "size": 181171019,
-          "sha256": "d14251e9421cf9e92cd27281109a47b8e4e45fa7a32cf2fc34a080af69f01471",
-          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/birefnet-lite-512-fp32.onnx"
+          "name": "depth-anything-v2-small-fp16-plain.onnx",
+          "size": 50629440,
+          "sha256": "c4511a3a3e7ccc381b7823a19781822d5a29ccb7daaf4cf292acaa8e77c811e6",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/depth-anything-v2-small-fp16-plain.onnx"
         },
         {
           "name": "depth-anything-v2-small-fp16.onnx",
@@ -149,6 +197,12 @@
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/efficient-sam-ti-2025apr.onnx"
         },
         {
+          "name": "geocalib-perspective-field-pinhole-fp16.onnx",
+          "size": 58530538,
+          "sha256": "6ab0020b818ebe2e7bfb0cb5b19de05a3ebc77bd1c30ac34f88783e30b7af317",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/geocalib-perspective-field-pinhole-fp16.onnx"
+        },
+        {
           "name": "geocalib-perspective-field-pinhole.onnx",
           "size": 116477360,
           "sha256": "1d59fa256989dabb33e03fdcd85813d2c860c4fab7c127e470f924647b06d13c",
@@ -159,6 +213,12 @@
           "size": 25961503,
           "sha256": "1e7ce054eb030ba3e297f8878d5e7be0b3c1b89b20ea80f35646bae2ec8865b6",
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/modnet-fp32.onnx"
+        },
+        {
+          "name": "parsing_resnet18_gpu-fp16.onnx",
+          "size": 26623731,
+          "sha256": "9f7b87b71213841ff68a36b2746aa3420b31825363796226b77e086c78599245",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/parsing_resnet18_gpu-fp16.onnx"
         },
         {
           "name": "parsing_resnet18_gpu.onnx",
@@ -185,6 +245,24 @@
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/sam21-base-plus-encoder.onnx"
         },
         {
+          "name": "siglip2-textual-fp16.onnx",
+          "size": 1131430844,
+          "sha256": "d58adc896e54a2aa05dd62e367b0ef8682dacb504215e8aff2be0dabf2a4a2b2",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/siglip2-textual-fp16.onnx"
+        },
+        {
+          "name": "siglip2-visual-fp16.onnx",
+          "size": 630758343,
+          "sha256": "5cc461c3c6430bd663f02a7a97652234e3861ec96f292064ad578f99c69d8f86",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/siglip2-visual-fp16.onnx"
+        },
+        {
+          "name": "upernet_convnext_large_landscape_384_fp16.onnx",
+          "size": 466649888,
+          "sha256": "5f108b8e466793b4ef4dce2f0d6a80935e6e2f8dac9f1b0cdba1a7267de49b99",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/upernet_convnext_large_landscape_384_fp16.onnx"
+        },
+        {
           "name": "upernet_convnext_large_landscape_768_fp16.onnx",
           "size": 466648763,
           "sha256": "f748b3207da82a4172d08da2df0309c662a5554de5a5cf0a2ccf73b1b12e8365",
@@ -201,6 +279,24 @@
           "size": 466646245,
           "sha256": "a10cfb29f38eed194634c69ca109aa948e467e55f74d51dafa42e4ab55f7df98",
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v1-models/upernet_convnext_large_sky_768_fp16.onnx"
+        },
+        {
+          "name": "vitmatte-small-512-fp32.onnx",
+          "size": 104043570,
+          "sha256": "6cec4099aee37d67f1038a94f9495e241ed7c7d5384e28e5a873f91d4ab13ed3",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/vitmatte-small-512-fp32.onnx"
+        },
+        {
+          "name": "zim-vitb-decoder-f16in.onnx",
+          "size": 19330440,
+          "sha256": "70dfe514006ce011ee44f0d4264fce62670f0a1c586137b2de7f8931b4fa5c56",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/zim-vitb-decoder-f16in.onnx"
+        },
+        {
+          "name": "zim-vitb-encoder-fp16-f16out.onnx",
+          "size": 180599160,
+          "sha256": "6230d56276f47eef5dd6f7d02f2fe21355a3c1ae7376a251da226319b8f90916",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v1-models/zim-vitb-encoder-fp16-f16out.onnx"
         }
       ],
       "title": "Model weights"
@@ -255,6 +351,18 @@
           "size": 19163282,
           "sha256": "1eb67098882a2144cf12bad349e69e8ab3698da9a7f0a0d800f748379ccde28c",
           "source": "https://github.com/dagnele89/redlnx-runtime-deps/releases/download/v2-windows-runtime/redlnx-onnxruntime-windows-x64-webgpu-1.31.1.zip"
+        },
+        {
+          "name": "redlnx-tensorrt-rtx-windows-x64-1.7-ep0.5.0.zip",
+          "size": 112755061,
+          "sha256": "f8346c94ad6c1ab01464103228fb4d328f863d7be8ec64f66a52abf2b9964e17",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v2-windows-runtime/redlnx-tensorrt-rtx-windows-x64-1.7-ep0.5.0.zip"
+        },
+        {
+          "name": "redlnx-winml-catalog-windows-x64-2.5.96.zip",
+          "size": 437301,
+          "sha256": "2b2ecb2676233640e42755d9399479b496ca2c9ccc05b81fa3f05aa93ac221ce",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v2-windows-runtime/redlnx-winml-catalog-windows-x64-2.5.96.zip"
         }
       ],
       "title": "Windows x64 ONNX Runtime 1.31.1"
@@ -298,6 +406,24 @@
     {
       "tag": "v2-linux-runtime",
       "assets": [
+        {
+          "name": "redlnx-onnxruntime-linux-x64-migraphx-1.31.1-rocm7.1.1-bundled.tar.zst",
+          "size": 544075264,
+          "sha256": "6ea690136247d8aaa37238793ae98db3b921a9ecb73dcf93e5370c1bb494dcb4",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v2-linux-runtime/redlnx-onnxruntime-linux-x64-migraphx-1.31.1-rocm7.1.1-bundled.tar.zst"
+        },
+        {
+          "name": "redlnx-onnxruntime-linux-x64-migraphx-1.31.1-rocm7.tar.zst",
+          "size": 17597416,
+          "sha256": "3245482de1efd396763e52e22ed6c40d2480160910fd8b33b608c93582c166bd",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v2-linux-runtime/redlnx-onnxruntime-linux-x64-migraphx-1.31.1-rocm7.tar.zst"
+        },
+        {
+          "name": "redlnx-onnxruntime-linux-x64-webgpu-1.31.1-glibc2.28.tar.zst",
+          "size": 13117010,
+          "sha256": "5ccc2d2cd3f81060762874337b40e739a4f5c6d65a9c55927891cc77528fc983",
+          "source": "https://github.com/RedLnx-deps/redlnx-runtime-deps/releases/download/v2-linux-runtime/redlnx-onnxruntime-linux-x64-webgpu-1.31.1-glibc2.28.tar.zst"
+        },
         {
           "name": "redlnx-onnxruntime-linux-x64-webgpu-1.31.1.tar.zst",
           "size": 16733104,

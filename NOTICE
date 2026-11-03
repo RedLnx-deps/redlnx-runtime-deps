@@ -12,6 +12,7 @@ Third-party model assets
 - Upstream code license: Apache License 2.0.
 - Pretrained `pinhole` weights license: Creative Commons Attribution 4.0 International (CC BY 4.0). Attribution to the GeoCalib authors and paper is preserved here.
 - RedLnx exports only the deterministic perspective-field network (up-vector, latitude, and confidences) to ONNX; the upstream Levenberg-Marquardt optimization loop is not included. The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+- `geocalib-perspective-field-pinhole-fp16.onnx` (SHA256 `6ab0020b818ebe2e7bfb0cb5b19de05a3ebc77bd1c30ac34f88783e30b7af317`), the one TensorRT for RTX runs: the file above with its constants folded by ONNX Runtime's basic passes and converted to FP16 with LayerNormalization and the L2 normalization in FP32 (`onnxruntime.transformers.float16`, inputs and outputs kept). Same license and distribution.
 
 - File: runtime model `depth-anything-v2-small-fp16.onnx`
 - Purpose: optional local relative-depth inference for depth-range masks
@@ -20,11 +21,12 @@ Third-party model assets
 - Paper: Lihe Yang et al., "Depth Anything V2", NeurIPS 2024, https://arxiv.org/abs/2406.09414
 - License: Apache License 2.0. Only the Small checkpoint is redistributed: the upstream Base, Large, and Giant checkpoints are CC-BY-NC-4.0 and are deliberately excluded from RedLnx distribution.
 - The ONNX external tensor data is consolidated into the single pinned file above. The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+- `depth-anything-v2-small-fp16-plain.onnx` (SHA256 `c4511a3a3e7ccc381b7823a19781822d5a29ccb7daaf4cf292acaa8e77c811e6`), the one TensorRT for RTX runs: the file above with ONNX Runtime's contrib MultiHeadAttention and SkipLayerNormalization nodes written as standard ONNX operators; weights unchanged. Same license and distribution.
 
-- Files: runtime models `zim-vitb-encoder-fp16.onnx`, `zim-vitb-decoder.onnx`
+- Files: runtime models `zim-vitb-encoder-fp16-f16out.onnx`, `zim-vitb-decoder-f16in.onnx`
 - Purpose: optional local point/box-prompt matting for click-select masks, preferred over SAM 2.1 when installed
-- SHA256: encoder `fbbf445f670be159f19238a8bdd7145f3658887a493dc6c00489a7ffd597b825`, decoder `a99d14bac3dc28b17809020b1711b1991bd5b7eb18f678c3624ce508748cfa11`
-- Source: NAVER Cloud ZIM-Anything ViT-B, `naver-iv/zim-anything-vitb` (`zim_vit_b_2043/encoder.onnx`, `decoder.onnx`); RedLnx rewrote the encoder's relative-position Einsum nodes as equivalent MatMul nodes and converted it to FP16 with FP32 inputs and outputs (`onnxruntime.transformers.float16`), the decoder unchanged, files renamed
+- SHA256: encoder `6230d56276f47eef5dd6f7d02f2fe21355a3c1ae7376a251da226319b8f90916`, decoder `70dfe514006ce011ee44f0d4264fce62670f0a1c586137b2de7f8931b4fa5c56`
+- Source: NAVER Cloud ZIM-Anything ViT-B, `naver-iv/zim-anything-vitb` (`zim_vit_b_2043/encoder.onnx`, `decoder.onnx`); RedLnx rewrote the encoder's relative-position Einsum nodes as equivalent MatMul nodes, converted it to FP16 (`onnxruntime.transformers.float16`), made it return its four feature planes in FP16 and the decoder take them in FP16 (one Cast per input), files renamed
 - Paper: Beomyoung Kim et al., "ZIM: Zero-Shot Image Matting for Anything", ICCV 2025, https://arxiv.org/abs/2411.00626
 - License: Creative Commons Attribution 4.0 International (CC BY 4.0) for the weights; the modified encoder is a derivative of them. The ZIM repository code (CC BY-NC 4.0) is not used.
 - The assets are not committed to this monorepo.
@@ -51,7 +53,15 @@ Third-party model assets
 - Source: ZhengPeng7/BiRefNet and the `onnx-community/BiRefNet-ONNX` FP16 export at revision `534d3c82d3bb8b2f0867db6dfbc3a525b8e42f67`
 - Paper: Zheng Peng et al., "Bilateral Reference for High-Resolution Dichotomous Image Segmentation", https://arxiv.org/abs/2401.03407
 - License: MIT License.
-- The General model is the preferred subject-mask asset; `birefnet_lite_fp16.onnx` remains the low-resource fallback. Both are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+- Derivative: `birefnet-general-fp16-webgpu.onnx` (SHA256 `0da495879ec1ca03d7a8f876ec7da72a5b60cf3cfae264c9f41bce904575ec3d`), the same graph with each Split of more than eight outputs written as Slice nodes and each Sum as Add nodes, for ONNX Runtime's WebGPU provider.
+- The General model is the preferred subject-mask asset; `birefnet_lite_fp16.onnx` (SHA256 `311cfd8088ee71224ba0687b00dfad1ed28fc05aae0ce64e87965cc3d4b29d6a`) remains the low-resource fallback. Both are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+
+- File: runtime model `birefnet-dynamic-512-fp16.onnx`
+- Purpose: the Subject on graphics cards that hold neither General nor Lite
+- SHA256: `aec798e8ee8d816956c589e7163446d3d5d2cbb5e117082179a16ac3b0e8e1e4`
+- Source: ZhengPeng7/BiRefNet_dynamic (Hugging Face, revision `280306042f57b7a33854319da62fd86aaa89ec4c`), exported by RedLnx at a fixed 512x512 input with ONNX opset 17, its constant shape subgraphs folded with ONNX Runtime's basic passes and converted to FP16 (`onnxconverter_common.float16`, `keep_io_types=True`), file renamed
+- Paper: Zheng Peng et al., "Bilateral Reference for High-Resolution Dichotomous Image Segmentation", https://arxiv.org/abs/2401.03407
+- License: MIT License. The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
 
 - File: runtime model `birefnet-lite-512-fp32.onnx`
 - Purpose: local subject/background segmentation where the subject model runs at 512: the whole frame locates the subject, then the subject's box is drawn again at the graph's full input
@@ -60,6 +70,29 @@ Third-party model assets
 - Paper: Zheng Peng et al., "Bilateral Reference for High-Resolution Dichotomous Image Segmentation", https://arxiv.org/abs/2401.03407
 - License: MIT License.
 - The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+
+- File: runtime model `vitmatte-small-512-fp32.onnx`
+- Purpose: the Subject's edge matted on its uncertain band, 512 px tiles, where the hair matting does not fit
+- SHA256: `6cec4099aee37d67f1038a94f9495e241ed7c7d5384e28e5a873f91d4ab13ed3`
+- Source: hustvl/vitmatte-small-composition-1k (Hugging Face, revision `6a58ad7646403c1df626fbd746900aec7361ea1d`), exported by RedLnx at a fixed 1x4x512x512 input with ONNX opset 17 in FP32; the backbone's relative-position `einsum` written as `matmul` (output within 0.002 of the upstream graph on real tiles)
+- Paper: Jingfeng Yao et al., "ViTMatte: Boosting Image Matting with Pretrained Plain Vision Transformers", https://arxiv.org/abs/2305.15272
+- License: weights Apache License 2.0, code MIT License. Trained on Composition-1k (Adobe Deep Image Matting), whose terms are not public. The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+
+- Files: runtime models `birefnet-matting-fp16.onnx`, `birefnet-matting-fp16-gather.onnx`, `birefnet-matting-fp16-ln32.onnx`, and `birefnet-matting-fp32.onnx`, served while only that one is installed
+- Purpose: the Subject's hair matting refinement
+- SHA256: `355a76c0c68f6a896a11c566765e0f57bbb732c5cb1b8518a0f7cf4b87b84d68`, gather `4395dedf8d0f2e14defa243235914f944d559553909d53feccb03f5be083ae0b`, ln32 `c2ab7c9ca41bf00afbb2dcb938c22fe65876b7a6d0252c8aa43886e82d3dd248`, fp32 `f0843e38f6a4e88efc8c5fad4178ad7ed6c818346ce12f82e7b579324fe7e0c5`
+- The ln32 file, the one TensorRT for RTX runs: RedLnx folded the constants of `birefnet-matting-fp32.onnx` with ONNX Runtime's basic passes and converted it to FP16 keeping every LayerNorm and GridSample in FP32 (`onnxruntime.transformers.float16`, node block list, the FP32 round trips it inserts removed)
+- Source: ZhengPeng7/BiRefNet matting weights, the `birefnet-matting-fp32.onnx` export RedLnx distributes; RedLnx rewrote its deformable convolutions' 1x1 Einsum projections as Conv, folded its constants with ONNX Runtime's basic passes and converted it to FP16 with GridSample in FP32 (`onnxruntime.transformers.float16`); the gather file also writes each GridSample as its bilinear gathers, files renamed
+- Paper: Zheng Peng et al., "Bilateral Reference for High-Resolution Dichotomous Image Segmentation", https://arxiv.org/abs/2401.03407
+- License: MIT License.
+- The assets are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+
+- Files: runtime models `birefnet-hr-matting-1024-fp16.onnx` and `birefnet-hr-matting-1024.onnx` (the FP32 export the FP16 file above is converted from)
+- Purpose: the Subject's edge matted at the photo's own size, 1024 px tiles over its band
+- SHA256: fp16 `09526f688c23fbb5d590f9c4f70823dbb9690269702d86eecde90aed9bf370ce`, fp32 `b37f9d36287ab16eb771c45fbb3f23986d79bf268743308d51c306883327a9d9`
+- Source: ZhengPeng7/BiRefNet_HR-matting (Hugging Face, revision `5d6b6f8adcb5b417c871b1d84ceaae9871355b7f`, `model.safetensors` SHA256 `a5a4de698739ea5e0e8bbab28e1b293dde95092b87a442d566cbc585c53cef55`), exported by RedLnx at a fixed 1024x1024 input with ONNX opset 18; torchvision's `deform_conv2d` written as bilinear sampling with `grid_sample`, then each deformable convolution as gathers of its four bilinear corners over groups of taps multiplied into the output by the weight's slice; constants folded with ONNX Runtime's basic passes, the Swin window partition reshaped to rank 5 and every reshape's inferred size written out; the FP32 file above is this export before the FP16 conversion (`onnxconverter_common.float16`, `keep_io_types=True`, global-pool ReduceMean kept in FP32), file renamed
+- Paper: Zheng Peng et al., "Bilateral Reference for High-Resolution Dichotomous Image Segmentation", https://arxiv.org/abs/2401.03407
+- License: MIT License. The assets are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
 
 - File: runtime model `rvm_mobilenetv3_fp32.onnx`
 - Purpose: light-tier human alpha matting for the subject mask producer on machines whose BiRefNet matting graph resolves on CPU
@@ -75,36 +108,65 @@ Third-party model assets
 - Paper: Zhanghan Ke et al., "MODNet: Real-Time Trimap-Free Portrait Matting via Objective Decomposition", AAAI 2022, https://arxiv.org/abs/2011.11961
 - License: Apache License 2.0. The upstream README states the code, models, and demos (excluding `doc/gif`) are released under Apache-2.0. The asset is distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
 
-- Files: `upernet_convnext_large_sky_768_fp16.onnx`, `upernet_convnext_large_landscape_768_fp16.onnx`
+- Files: `upernet_convnext_large_sky_768_fp16.onnx`, `upernet_convnext_large_landscape_768_fp16.onnx`, `upernet_convnext_large_landscape_768_v2_fp16.onnx`
 - Purpose: sky and landscape-region masks (sky, mountains, water, vegetation, natural and artificial ground, architecture)
-- SHA256: sky `a10cfb29f38eed194634c69ca109aa948e467e55f74d51dafa42e4ab55f7df98`, landscape `f748b3207da82a4172d08da2df0309c662a5554de5a5cf0a2ccf73b1b12e8365`
-- Source: the Hugging Face transformers port `openmmlab/upernet-convnext-large` (UperNet with a ConvNeXt-Large backbone, ADE20K, 150 classes), exported by RedLnx to return the softmax sky plane with FP16 weights (`onnxconverter_common.float16`, `keep_io_types=True`). The landscape file adds the per-category sums of the same softmax (`models/upernet_landscape.py`).
-- License: MIT. Both assets are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+- SHA256: sky `a10cfb29f38eed194634c69ca109aa948e467e55f74d51dafa42e4ab55f7df98`, landscape `f748b3207da82a4172d08da2df0309c662a5554de5a5cf0a2ccf73b1b12e8365`, landscape v2 `03768bd516f8bc88a84ab2b2aa20f226fee455efd749a23a9bd5ec8c4649c2f3`
+- Source: the Hugging Face transformers port `openmmlab/upernet-convnext-large` (UperNet with a ConvNeXt-Large backbone, ADE20K, 150 classes), exported by RedLnx to return the softmax sky plane with FP16 weights (`onnxconverter_common.float16`, `keep_io_types=True`). The landscape files add the per-category sums of the same softmax (`models/upernet_landscape.py`); v2 is the one the sky and landscape masks load.
+- License: MIT. The assets are distributed separately through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
+- `upernet_convnext_large_landscape_384_fp16.onnx` (SHA256 `5f108b8e466793b4ef4dce2f0d6a80935e6e2f8dac9f1b0cdba1a7267de49b99`), the same export at a 384 px side; in the release, not loaded by any current code path. Same license and distribution.
 
 
 Camera Looks runtime pack
 
 - Camera Looks F v1 runtime pack: F-AS, F-CC, F-MO, F-PR and F-VE derive from Jo's Fuji film emulation presets in darktable src/iop/colorchecker.c; F-AC derives from Acros 100 spectral weights in src/iop/channelmixerrgb.c. Copyright darktable developers and the respective preset contributors; GPL-3.0-or-later. The pack preserves luminance and excludes the source tone curve. Source: https://github.com/darktable-org/darktable and https://jo.dreggn.org/blog/darktable-fuji-styles.tar.xz. Reproduction is in redlnx-runtime-deps/bin/bake-camera-looks.py. Pinned source SHA256: colorchecker.c fde70924e5774b587b8398b2ffd501daad83e5a5b8925ae69fc8edf06e0d63e5; channelmixerrgb.c 2eda8d4b1906fe3565e96d22c89980a93095e4aeca314fcde71869d392e1a5f8. Pack archive SHA256: 7b5266f1e15e9b7bf8f40919a5d00b56892c6158f291486bac6410d44ef6830e. Fujifilm names describe inspiration; no affiliation or numerical-equivalence claim. Filtered Acros/Monochrome and the other simulations use separate mathematical presets or user-supplied DCPs, not these six LUTs.
 
-NVIDIA CUDA / cuDNN runtime (Windows only)
+NVIDIA CUDA / cuDNN runtime (Windows and Linux)
 
-- RedLnx may download pre-built NVIDIA CUDA and cuDNN runtime libraries to enable GPU-accelerated inference on Windows.
+- RedLnx may download pre-built NVIDIA CUDA and cuDNN runtime libraries to enable GPU-accelerated inference on Windows and Linux.
 - These binaries are proprietary NVIDIA software, NOT covered by AGPL-3.0, and are redistributed under the NVIDIA Software License Agreement.
 - See `NVIDIA-CUDA-LICENSE.txt` and `NVIDIA-CUDNN-LICENSE.txt` shipped alongside the runtime files for terms.
 - NVIDIA, CUDA, and cuDNN are trademarks or registered trademarks of NVIDIA Corporation.
 
+NVIDIA TensorRT for RTX (Windows)
+
+- On NVIDIA RTX 30 and later GPUs, RedLnx may download NVIDIA's TensorRT for RTX execution provider plugin for ONNX Runtime, with the TensorRT for RTX runtime it loads, from the `redlnx-runtime-deps` release repository.
+- Current package: `redlnx-tensorrt-rtx-windows-x64-1.7-ep0.5.0.zip` (SHA256 `f8346c94ad6c1ab01464103228fb4d328f863d7be8ec64f66a52abf2b9964e17`): the unmodified DLLs of the PyPI wheel `onnxruntime-ep-nv-tensorrt-rtx-cu13` 0.5.0 (TensorRT for RTX 1.7).
+- The plugin `onnxruntime_providers_nv_tensorrt_rtx.dll` is licensed under the Apache License 2.0 (`LICENSE` in the package). The TensorRT for RTX runtime and the CUDA runtime beside it are proprietary NVIDIA software, NOT covered by AGPL-3.0, redistributed incorporated into RedLnx under the NVIDIA Software License Agreement (`NVIDIA-TENSORRT-RTX-LICENSE.txt`, with NVIDIA's `TRTRTX_Acknowledgements.txt`); only RedLnx accesses them.
+- NVIDIA, TensorRT, and RTX are trademarks or registered trademarks of NVIDIA Corporation.
+
+AMD MIGraphX through Windows ML (Windows)
+
+- On AMD Radeon GPUs, RedLnx may download Microsoft's Windows ML provider catalog component from the `redlnx-runtime-deps` release repository and, at the user's request, run it once in a separate process to have Windows download AMD's certified MIGraphX execution provider plugin, which RedLnx copies into its runtime directory and loads into its own ONNX Runtime. The app never loads the catalog component; the install deletes it.
+- Current package: `redlnx-winml-catalog-windows-x64-2.5.96.zip` (SHA256 `2b2ecb2676233640e42755d9399479b496ca2c9ccc05b81fa3f05aa93ac221ce`): the unmodified `Microsoft.Windows.AI.MachineLearning.dll` of the NuGet package `Microsoft.Windows.AI.MachineLearning` 2.5.96, redistributed under the Microsoft Windows ML Runtime license terms (`Microsoft.Windows.AI.MachineLearning-LICENSE.txt`), NOT covered by AGPL-3.0. Under those terms the component may send Microsoft usage data while it runs.
+- AMD's MIGraphX plugin is downloaded by Windows from Microsoft's catalog under AMD's terms; RedLnx does not redistribute it.
+- Microsoft and Windows are trademarks of the Microsoft group of companies. AMD, Radeon and MIGraphX are trademarks of Advanced Micro Devices, Inc.
+
 Linux ONNX Runtime WebGPU/Vulkan runtime
 
 - RedLnx may download a pre-built Linux x64 ONNX Runtime runtime bundle from the `redlnx-runtime-deps` release repository to enable local GPU-accelerated inference through the ONNX Runtime WebGPU execution provider with the Dawn Vulkan backend.
-- Current package: `redlnx-onnxruntime-linux-x64-webgpu-1.24.2.tar.zst`
-- SHA256: `c207c581c41e54a6bfc6632b184580cdc7b6788aaf46d927fa1fef2f00f6db2c`
-- The bundle includes ONNX Runtime `libonnxruntime.so`, `libonnxruntime_providers_shared.so`, and `libonnxruntime_providers_webgpu.so` built from ONNX Runtime 1.24.2.
+- Current package: `redlnx-onnxruntime-linux-x64-webgpu-1.31.1-glibc2.28.tar.zst`
+- SHA256: `5ccc2d2cd3f81060762874337b40e739a4f5c6d65a9c55927891cc77528fc983`
+- The bundle includes ONNX Runtime `libonnxruntime.so` and `libonnxruntime_providers_shared.so` built from ONNX Runtime 1.31.1 with telemetry off, on AlmaLinux 8 (glibc 2.28); the WebGPU execution provider and Dawn are linked into `libonnxruntime.so`.
 - ONNX Runtime is licensed under the MIT License. The release archive includes ONNX Runtime `LICENSE` and `ThirdPartyNotices.txt` files with notices for bundled third-party components, including Dawn/WebGPU-related dependencies.
 - These runtime libraries are separate third-party binary artifacts and are not covered by the RedLnx AGPL-3.0 source-code license.
+
+Linux AMD MIGraphX runtime
+
+- On AMD GPUs RedLnx may download the Linux ONNX Runtime core built with the MIGraphX execution provider and WebGPU, with AMD's ROCm 7.1.1 libraries MIGraphX runs on beside it, from the `redlnx-runtime-deps` release repository.
+- Current package: `redlnx-onnxruntime-linux-x64-migraphx-1.31.1-rocm7.1.1-bundled.tar.zst` (SHA256 `6ea690136247d8aaa37238793ae98db3b921a9ecb73dcf93e5370c1bb494dcb4`).
+- ONNX Runtime 1.31.1 (MIT) with telemetry off, built on AlmaLinux 8 (glibc 2.28) against MIGraphX 2.14, with RedLnx's patch to its MIGraphX provider (`patches/onnxruntime-1.31.1-migraphx-resize-policy.patch` in `redlnx-runtime-deps`).
+- AMD's unmodified ROCm 7.1.1 libraries from AMD's RHEL 8 repository, under their respective licenses (MIT, with LLVM notices for comgr, and LGPL-2.1 for libnuma, loaded as a shared library); the kernels of AMD Instinct GPUs (gfx908, gfx90a, gfx94x, gfx950) left out of rocBLAS and hipBLASLt.
+- These libraries are separate third-party binary artifacts and are not covered by the RedLnx AGPL-3.0 source-code license. AMD, Radeon, ROCm and MIGraphX are trademarks of Advanced Micro Devices, Inc.
+
+Search model, TensorRT for RTX graphs
+
+- Files: `siglip2-visual-fp16.onnx` (630,758,343 bytes, SHA-256 `5cc461c3c6430bd663f02a7a97652234e3861ec96f292064ad578f99c69d8f86`) and `siglip2-textual-fp16.onnx` (1,131,430,844 bytes, SHA-256 `d58adc896e54a2aa05dd62e367b0ef8682dacb504215e8aff2be0dabf2a4a2b2`), fetched only where the user installed TensorRT for RTX, beside the search model's own files.
+- Derived from the image and text towers of `immich-app/ViT-L-16-SigLIP2-384__webli` at revision `20c4d1191a49d0e0dc4a57e271a6a68fc3e55a1d` (SigLIP 2, google/siglip2, Apache License 2.0): RedLnx folded their constants with ONNX Runtime's basic passes and converted them to FP16 with the final L2 normalization in FP32 (`onnxruntime.transformers.float16`, inputs and outputs kept). Distributed through `RedLnx-deps/redlnx-runtime-deps` release `v1-models`, never committed to this monorepo.
 
 Optional face-parts parser
 
 - Explicit Settings download, not bundled: `parsing_resnet18_gpu.onnx`, 53,204,968 bytes, SHA-256 `80498345d01c4ff371aa98f292937736749e7222ce8da05a7b6d8ebcf8f50101`, published in `RedLnx-deps/redlnx-runtime-deps` release `v1-models`. It is the BiSeNet ResNet-18 face parser below with its four whole-map AveragePool nodes written as GlobalAveragePool (`models/face_parser_gpu.py`; identical outputs on CPU); weights unchanged.
+- `parsing_resnet18_gpu-fp16.onnx`, 26,623,731 bytes, SHA-256 `9f7b87b71213841ff68a36b2746aa3420b31825363796226b77e086c78599245`, the one TensorRT for RTX runs: the file above with its constants folded by ONNX Runtime's basic passes and converted to FP16 (`onnxruntime.transformers.float16`, inputs and outputs kept FP32). Same release.
 - Source file: `parsing_resnet18.onnx`, 53,205,364 bytes, SHA-256 `0d9bd318e46987c3bdbfacae9e2c0f461cae1c6ac6ea6d43bbe541a91727e33f`.
 - Upstream code: https://github.com/yakhyo/face-parsing — MIT, copyright (c) 2024 Yakhyokhuja Valikhujaev. License: https://github.com/yakhyo/face-parsing/blob/8a4729d95118d0e97c44185f9bdef3d6bfeaaf99/LICENSE . No upstream code is copied into the adapter.
 - Pinned model mirror: https://huggingface.co/yakhyo/uniface-weights/blob/13f64660d271d74aa7cc2e86c43d39da551848a5/parsing_resnet18.onnx . The UniFace registry identifies the original release `https://github.com/yakhyo/face-parsing/releases/download/weights/resnet18.onnx` with the same hash.

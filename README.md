@@ -5,9 +5,13 @@ Binaries that RedLnx downloads on demand. Nothing here is meant to be fetched by
 | Tag | Contents |
 |---|---|
 | `v1` | CUDA 12 and cuDNN 9, Windows x64 |
+| `v2` | CUDA 13 and cuDNN 9, Windows x64 |
 | `v1-windows-runtime` | ONNX Runtime 1.24.2, Windows x64: CUDA, DirectML, WebGPU |
+| `v2-windows-runtime` | ONNX Runtime 1.31.1, Windows x64: CUDA, DirectML, WebGPU, TensorRT-RTX, WinML catalog |
 | `v1-linux-runtime` | ONNX Runtime 1.24.2, Linux x64: WebGPU |
+| `v2-linux-runtime` | ONNX Runtime 1.31.1, Linux x64: WebGPU, AMD MIGraphX (ROCm bundled) |
 | `v1-linux-cuda` | ONNX Runtime 1.24.2, CUDA 12 and cuDNN 9, Linux x64 |
+| `v2-linux-cuda` | ONNX Runtime 1.31.1, CUDA 13 and cuDNN 9, Linux x64 |
 | `v1-models` | Model weights |
 | `v1-camera-looks-f` | Camera Looks F v1 |
 
