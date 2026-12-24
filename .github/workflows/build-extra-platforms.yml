@@ -32,7 +32,7 @@ jobs:
   build-macos-intel:
     name: Build macOS Intel (x86_64) ORT + pgvector
     if: ${{ inputs.target == 'all' || inputs.target == 'macos-intel' }}
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 180
     env:
       ORT_VERSION: ${{ inputs.ort_version }}
