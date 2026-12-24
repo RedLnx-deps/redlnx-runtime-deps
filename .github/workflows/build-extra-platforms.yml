@@ -279,7 +279,7 @@ jobs:
           PKG_DIR="$WORK/$PKG_NAME"
           mkdir -p "$PKG_DIR"
 
-          find "$WORK/build-webgpu" \( -type f -o -type l \) \( -name 'libonnxruntime.so*' -o -name 'libonnxruntime_providers_*.so*' \) -exec cp -a {} "$PKG_DIR/" +
+          find "$WORK/build-webgpu" \( -type f -o -type l \) \( -name 'libonnxruntime.so*' -o -name 'libonnxruntime_providers_*.so*' \) -exec cp -a -t "$PKG_DIR" {} +
 
           rm -f "$PKG_DIR/libonnxruntime_providers_webgpu.so"
 
