@@ -32,7 +32,7 @@ jobs:
   build-macos-intel:
     name: Build macOS Intel (x86_64) ORT + pgvector
     if: ${{ inputs.target == 'all' || inputs.target == 'macos-intel' }}
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 180
     env:
       ORT_VERSION: ${{ inputs.ort_version }}
@@ -70,12 +70,14 @@ jobs:
           git clone --depth 1 --branch "v${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git "$WORK/pgvector"
 
           find "$WORK/pg-arm" -name 'Makefile.global' -exec sed -i '' 's/-arch arm64//g' {} + || true
+          PG_X64_SERVER="$(dirname "$(find "$WORK/pg-x64/include" -name postgres.h | head -n 1)")"
+          PG_X64_INTERNAL="$(dirname "$PG_X64_SERVER")/internal"
           SDK="$(xcrun --show-sdk-path)"
           make -C "$WORK/pgvector" \
             PG_CONFIG="$WORK/pg-arm/bin/pg_config" \
             PG_SYSROOT="$SDK" \
             CC="clang -arch x86_64" \
-            PG_CPPFLAGS="-I$WORK/pg-x64/include/postgresql/server -I$WORK/pg-x64/include/postgresql/internal" \
+            PG_CPPFLAGS="-I$PG_X64_SERVER -I$PG_X64_INTERNAL" \
             OPTFLAGS="-O2 -mmacosx-version-min=14.0" \
             LDFLAGS="-arch x86_64 -mmacosx-version-min=14.0" \
             with_llvm=no \
@@ -227,9 +229,12 @@ jobs:
 
           git clone --depth 1 --branch "v${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git "$WORK/pgvector"
 
+          PG_SERVER_INC="$(dirname "$(find "$WORK/pg/include" -name postgres.h | head -n 1)")"
+          PG_INTERNAL_INC="$(dirname "$PG_SERVER_INC")/internal"
+          echo "Using PG headers: $PG_SERVER_INC (internal: $PG_INTERNAL_INC)"
           gcc -fPIC -shared -O2 -ftree-vectorize -fassociative-math -fno-signed-zeros -fno-trapping-math \
-            -I"$WORK/pg/include/postgresql/server" \
-            -I"$WORK/pg/include/postgresql/internal" \
+            -I"$PG_SERVER_INC" \
+            -I"$PG_INTERNAL_INC" \
             "$WORK/pgvector/src/"*.c \
             -o "$WORK/pgvector/vector.so" \
             -lm
