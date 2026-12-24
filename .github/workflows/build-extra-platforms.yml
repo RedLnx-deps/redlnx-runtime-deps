@@ -1,0 +1,376 @@
+name: Build Extra Platform Runtimes (macOS Intel & Linux ARM64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Which platform runtime bundle to build
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - macos-intel
+          - linux-arm64
+      ort_version:
+        description: ONNX Runtime tag version (without leading v)
+        required: true
+        default: "1.31.1"
+      pg_version:
+        description: PostgreSQL binaries version
+        required: true
+        default: "16.16.0"
+      pgvector_version:
+        description: pgvector tag version (without leading v)
+        required: true
+        default: "0.8.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-macos-intel:
+    name: Build macOS Intel (x86_64) ORT + pgvector
+    if: ${{ inputs.target == 'all' || inputs.target == 'macos-intel' }}
+    runs-on: macos-latest
+    timeout-minutes: 180
+    env:
+      ORT_VERSION: ${{ inputs.ort_version }}
+      PG_VERSION: ${{ inputs.pg_version }}
+      PGVECTOR_VERSION: ${{ inputs.pgvector_version }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Checkout runtime deps repo
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          brew install ninja
+          cmake --version
+          ninja --version
+          python3 --version
+          xcodebuild -version
+
+      - name: Build pgvector for x86_64-apple-darwin
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/pgvector-work"
+          OUT="$GITHUB_WORKSPACE/dist-macos-intel"
+          mkdir -p "$WORK/pg-arm" "$WORK/pg-x64" "$OUT"
+
+          curl -fsSL -o "$WORK/pg-arm.tar.gz" \
+            "https://github.com/theseus-rs/postgresql-binaries/releases/download/${PG_VERSION}/postgresql-${PG_VERSION}-aarch64-apple-darwin.tar.gz"
+          curl -fsSL -o "$WORK/pg-x64.tar.gz" \
+            "https://github.com/theseus-rs/postgresql-binaries/releases/download/${PG_VERSION}/postgresql-${PG_VERSION}-x86_64-apple-darwin.tar.gz"
+
+          tar -xzf "$WORK/pg-arm.tar.gz" -C "$WORK/pg-arm" --strip-components=1
+          tar -xzf "$WORK/pg-x64.tar.gz" -C "$WORK/pg-x64" --strip-components=1
+
+          git clone --depth 1 --branch "v${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git "$WORK/pgvector"
+
+          find "$WORK/pg-arm" -name 'Makefile.global' -exec sed -i '' 's/-arch arm64//g' {} + || true
+          SDK="$(xcrun --show-sdk-path)"
+          make -C "$WORK/pgvector" \
+            PG_CONFIG="$WORK/pg-arm/bin/pg_config" \
+            PG_SYSROOT="$SDK" \
+            CC="clang -arch x86_64" \
+            PG_CPPFLAGS="-I$WORK/pg-x64/include/postgresql/server -I$WORK/pg-x64/include/postgresql/internal" \
+            OPTFLAGS="-O2 -mmacosx-version-min=14.0" \
+            LDFLAGS="-arch x86_64 -mmacosx-version-min=14.0" \
+            LDFLAGS_SL="-arch x86_64 -mmacosx-version-min=14.0" \
+            with_llvm=no \
+            -j"$(sysctl -n hw.ncpu)" \
+            all
+
+          if xcrun lipo -info "$WORK/pgvector/vector.dylib" | grep -q "Non-fat"; then
+            xcrun lipo "$WORK/pgvector/vector.dylib" -verify_arch x86_64
+          else
+            xcrun lipo "$WORK/pgvector/vector.dylib" -thin x86_64 -output "$WORK/pgvector/vector.dylib.x64"
+            mv "$WORK/pgvector/vector.dylib.x64" "$WORK/pgvector/vector.dylib"
+            xcrun lipo "$WORK/pgvector/vector.dylib" -verify_arch x86_64
+          fi
+          file "$WORK/pgvector/vector.dylib"
+          otool -L "$WORK/pgvector/vector.dylib"
+
+          STAGE="$WORK/pgvector-stage"
+          mkdir -p "$STAGE/lib" "$STAGE/share/extension"
+          cp "$WORK/pgvector/vector.dylib" "$STAGE/lib/vector.dylib"
+          cp "$WORK/pgvector/vector.control" "$STAGE/share/extension/"
+          cp "$WORK/pgvector/sql/"vector--*.sql "$STAGE/share/extension/"
+          cp "$WORK/pgvector/LICENSE" "$STAGE/LICENSE"
+
+          (cd "$STAGE" && zip -r "$OUT/pgvector-x86_64-apple-darwin-pg16.zip" lib share LICENSE)
+          shasum -a 256 "$OUT/pgvector-x86_64-apple-darwin-pg16.zip"
+
+      - name: Build ONNX Runtime (WebGPU + CoreML) for x86_64-apple-darwin
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/ort-work"
+          OUT="$GITHUB_WORKSPACE/dist-macos-intel"
+          mkdir -p "$WORK" "$OUT"
+
+          git clone --recursive --depth 1 --shallow-submodules \
+            --branch "v${ORT_VERSION}" \
+            https://github.com/microsoft/onnxruntime.git \
+            "$WORK/onnxruntime"
+
+          cd "$WORK/onnxruntime"
+          ./build.sh \
+            --config Release \
+            --build_shared_lib \
+            --parallel "$(sysctl -n hw.ncpu)" \
+            --skip_tests \
+            --targets onnxruntime \
+            --compile_no_warning_as_error \
+            --skip_submodule_sync \
+            --use_webgpu static_lib \
+            --use_coreml \
+            --no_telemetry \
+            --osx_arch x86_64 \
+            --cmake_generator Ninja \
+            --cmake_extra_defines \
+              CMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+              onnxruntime_BUILD_UNIT_TESTS=OFF \
+              CMAKE_POLICY_VERSION_MINIMUM=3.5
+
+          DYLIB="$(find "$WORK/onnxruntime/build" -type f -name 'libonnxruntime*.dylib' ! -name '*providers*' | sort | head -n 1)"
+          test -n "$DYLIB"
+          echo "Built dylib: $DYLIB"
+          xcrun lipo "$DYLIB" -verify_arch x86_64
+          file "$DYLIB"
+          otool -L "$DYLIB"
+
+          WEBGPU_HITS="$(nm -C "$DYLIB" 2>/dev/null | grep -cE 'WebGpuProviderFactoryCreator|WebGpuExecutionProvider' || true)"
+          COREML_HITS="$(nm -C "$DYLIB" 2>/dev/null | grep -cE 'CoreMLExecutionProvider|OrtSessionOptionsAppendExecutionProvider_CoreML' || true)"
+          echo "WebGPU symbol hits: $WEBGPU_HITS"
+          echo "CoreML symbol hits: $COREML_HITS"
+          test "${WEBGPU_HITS:-0}" -gt 0
+          test "${COREML_HITS:-0}" -gt 0
+
+          STAGE="$WORK/ort-stage"
+          mkdir -p "$STAGE/runtimes/osx-x64/native"
+          cp "$DYLIB" "$STAGE/runtimes/osx-x64/native/libonnxruntime.dylib"
+          install_name_tool -id "@rpath/libonnxruntime.dylib" "$STAGE/runtimes/osx-x64/native/libonnxruntime.dylib"
+          cp "$WORK/onnxruntime/LICENSE" "$STAGE/LICENSE"
+          cp "$WORK/onnxruntime/ThirdPartyNotices.txt" "$STAGE/ThirdPartyNotices.txt"
+          cp "$GITHUB_WORKSPACE/NOTICE" "$STAGE/NOTICE" 2>/dev/null || true
+
+          ARCHIVE="$OUT/redlnx-onnxruntime-macos-x64-webgpu-${ORT_VERSION}.zip"
+          (cd "$STAGE" && zip -r "$ARCHIVE" runtimes LICENSE ThirdPartyNotices.txt)
+          shasum -a 256 "$ARCHIVE"
+
+      - name: Publish macOS Intel release
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/dist-macos-intel"
+          TAG="v2-macos-intel-runtime"
+          (cd "$OUT" && shasum -a 256 *.zip > SHA256SUMS.txt)
+          cat "$OUT/SHA256SUMS.txt"
+
+          {
+            echo "### macOS Intel (x86_64) runtime assets"
+            echo '```'
+            for f in "$OUT"/*.zip; do
+              printf '%s  %s  %s bytes\n' "$(shasum -a 256 "$f" | awk '{print $1}')" "$(basename "$f")" "$(stat -f%z "$f")"
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "macOS Intel x64 ONNX Runtime ${ORT_VERSION} (WebGPU + CoreML) and pgvector ${PGVECTOR_VERSION}" \
+              --notes "ONNX Runtime ${ORT_VERSION} for macOS x86_64 with built-in WebGPU (Metal via Dawn) and CoreML (--no_telemetry), plus pgvector ${PGVECTOR_VERSION} for PostgreSQL ${PG_VERSION}."
+          fi
+          gh release upload "$TAG" "$OUT"/*.zip "$OUT/SHA256SUMS.txt" --clobber
+
+  build-linux-arm64:
+    name: Build Linux ARM64 (aarch64) ORT + pgvector
+    if: ${{ inputs.target == 'all' || inputs.target == 'linux-arm64' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    container:
+      image: quay.io/pypa/manylinux_2_28_aarch64
+    env:
+      ORT_VERSION: ${{ inputs.ort_version }}
+      PG_VERSION: ${{ inputs.pg_version }}
+      PGVECTOR_VERSION: ${{ inputs.pgvector_version }}
+      PATH: /opt/python/cp312-cp312/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+    steps:
+      - name: Checkout runtime deps repo
+        uses: actions/checkout@v4
+
+      - name: Install build tools in manylinux_2_28_aarch64
+        run: |
+          set -euo pipefail
+          dnf install -y zstd patchelf zip curl
+          dnf clean all
+          pip install --no-cache-dir cmake ninja
+          uname -a
+          g++ --version
+          python3 --version
+          cmake --version
+          ninja --version
+
+      - name: Build pgvector for aarch64-unknown-linux-gnu
+        run: |
+          set -euo pipefail
+          WORK="/tmp/pgvector-work"
+          OUT="$GITHUB_WORKSPACE/dist-linux-arm64"
+          mkdir -p "$WORK/pg" "$OUT"
+
+          curl -fsSL -o "$WORK/pg.tar.gz" \
+            "https://github.com/theseus-rs/postgresql-binaries/releases/download/${PG_VERSION}/postgresql-${PG_VERSION}-aarch64-unknown-linux-gnu.tar.gz"
+          tar -xzf "$WORK/pg.tar.gz" -C "$WORK/pg" --strip-components=1
+
+          git clone --depth 1 --branch "v${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git "$WORK/pgvector"
+
+          make -C "$WORK/pgvector" \
+            PG_CONFIG="$WORK/pg/bin/pg_config" \
+            OPTFLAGS="-O2" \
+            with_llvm=no \
+            -j"$(nproc)" \
+            all
+
+          file "$WORK/pgvector/vector.so"
+          MAX_GLIBC="$(objdump -T "$WORK/pgvector/vector.so" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sed 's/GLIBC_//' | sort -V | tail -n 1)"
+          echo "vector.so max GLIBC: $MAX_GLIBC"
+          test "$(printf '%s\n2.28\n' "$MAX_GLIBC" | sort -V | tail -n 1)" = "2.28"
+
+          STAGE="$WORK/pgvector-stage"
+          mkdir -p "$STAGE/lib" "$STAGE/share/extension"
+          cp "$WORK/pgvector/vector.so" "$STAGE/lib/vector.so"
+          cp "$WORK/pgvector/vector.control" "$STAGE/share/extension/"
+          cp "$WORK/pgvector/sql/"vector--*.sql "$STAGE/share/extension/"
+          cp "$WORK/pgvector/LICENSE" "$STAGE/LICENSE"
+
+          (cd "$STAGE" && zip -r "$OUT/pgvector-aarch64-unknown-linux-gnu-pg16.zip" lib share LICENSE)
+          sha256sum "$OUT/pgvector-aarch64-unknown-linux-gnu-pg16.zip"
+
+      - name: Build ONNX Runtime (WebGPU) for aarch64-unknown-linux-gnu
+        run: |
+          set -euo pipefail
+          WORK="/tmp/ort-work"
+          OUT="$GITHUB_WORKSPACE/dist-linux-arm64"
+          mkdir -p "$WORK" "$OUT"
+
+          git clone --recursive --depth 1 --shallow-submodules \
+            --branch "v${ORT_VERSION}" \
+            https://github.com/microsoft/onnxruntime.git \
+            "$WORK/onnxruntime"
+
+          python3 "$WORK/onnxruntime/tools/ci_build/build.py" \
+            --config Release \
+            --build_shared_lib \
+            --no_telemetry \
+            --skip_submodule_sync \
+            --parallel "$(nproc)" \
+            --skip_tests \
+            --build_dir "$WORK/build-webgpu" \
+            --cmake_generator Ninja \
+            --compile_no_warning_as_error \
+            --use_webgpu static_lib \
+            --cmake_extra_defines \
+              onnxruntime_BUILD_UNIT_TESTS=OFF \
+              onnxruntime_ENABLE_DAWN_BACKEND_VULKAN=ON \
+              onnxruntime_ENABLE_DAWN_BACKEND_D3D12=OFF \
+              CMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            --update \
+            --build
+
+          PKG_NAME="redlnx-onnxruntime-linux-aarch64-webgpu-${ORT_VERSION}-glibc2.28"
+          PKG_DIR="$WORK/$PKG_NAME"
+          mkdir -p "$PKG_DIR"
+
+          while IFS= read -r -d '' f; do
+            cp -a "$f" "$PKG_DIR/"
+          done < <(find "$WORK/build-webgpu" \( -type f -o -type l \) \( -name 'libonnxruntime.so*' -o -name 'libonnxruntime_providers_*.so*' \) -print0)
+
+          rm -f "$PKG_DIR/libonnxruntime_providers_webgpu.so"
+
+          if [ ! -e "$PKG_DIR/libonnxruntime.so" ]; then
+            CAND="$(find "$PKG_DIR" -maxdepth 1 -type f -name 'libonnxruntime.so.*' | sort | head -n 1)"
+            ln -s "$(basename "$CAND")" "$PKG_DIR/libonnxruntime.so"
+          fi
+
+          LIB="$(readlink -f "$PKG_DIR/libonnxruntime.so")"
+          test -f "$LIB"
+          test -e "$PKG_DIR/libonnxruntime_providers_shared.so"
+          file "$LIB"
+
+          WEBGPU_HITS="$(nm -C "$LIB" 2>/dev/null | grep -cE 'WebGpuProviderFactoryCreator|WebGpuExecutionProvider' || true)"
+          echo "WebGPU symbol hits: $WEBGPU_HITS"
+          test "${WEBGPU_HITS:-0}" -gt 0
+
+          MAX_GLIBC="$(objdump -T "$LIB" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sed 's/GLIBC_//' | sort -V | tail -n 1)"
+          echo "libonnxruntime.so max GLIBC: $MAX_GLIBC"
+          test "$(printf '%s\n2.28\n' "$MAX_GLIBC" | sort -V | tail -n 1)" = "2.28"
+
+          for notice in LICENSE ThirdPartyNotices.txt VERSION_NUMBER; do
+            if [ -f "$WORK/onnxruntime/$notice" ]; then
+              cp -a "$WORK/onnxruntime/$notice" "$PKG_DIR/"
+            fi
+          done
+          if [ -f "$GITHUB_WORKSPACE/NOTICE" ]; then
+            cp -a "$GITHUB_WORKSPACE/NOTICE" "$PKG_DIR/NOTICE.txt"
+          fi
+
+          (cd "$PKG_DIR" && find . -maxdepth 1 -mindepth 1 \( -type f -o -type l \) -printf '%f\n' | sort > runtime-manifest.txt)
+          printf '{"schemaVersion":1,"packageId":"linux-aarch64-webgpu","artifactName":"%s.tar.zst","platform":"linux-aarch64","onnxRuntimeVersion":"%s","provider":"webgpu","telemetry":"disabled at build time (--no_telemetry)"}\n' \
+            "$PKG_NAME" "$ORT_VERSION" > "$PKG_DIR/redlnx-runtime-package.json"
+
+          ARCHIVE="$OUT/${PKG_NAME}.tar.zst"
+          tar -I zstd -cf "$ARCHIVE" -C "$WORK" "$PKG_NAME"
+          sha256sum "$ARCHIVE"
+
+      - name: Upload Linux ARM64 staging artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-arm64-runtime
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            dist-linux-arm64/*.tar.zst
+            dist-linux-arm64/*.zip
+
+  publish-linux-arm64:
+    name: Publish Linux ARM64 release
+    needs: build-linux-arm64
+    runs-on: ubuntu-latest
+    env:
+      ORT_VERSION: ${{ inputs.ort_version }}
+      PG_VERSION: ${{ inputs.pg_version }}
+      PGVECTOR_VERSION: ${{ inputs.pgvector_version }}
+      GH_TOKEN: ${{ github.token }}
+
+    steps:
+      - name: Download staged assets
+        uses: actions/download-artifact@v4
+        with:
+          name: linux-arm64-runtime
+          path: dist-linux-arm64
+
+      - name: Publish release
+        run: |
+          set -euo pipefail
+          OUT="$GITHUB_WORKSPACE/dist-linux-arm64"
+          TAG="v2-linux-arm64-runtime"
+          (cd "$OUT" && sha256sum *.tar.zst *.zip > SHA256SUMS.txt)
+          cat "$OUT/SHA256SUMS.txt"
+
+          {
+            echo "### Linux ARM64 (aarch64) runtime assets"
+            echo '```'
+            for f in "$OUT"/*.tar.zst "$OUT"/*.zip; do
+              printf '%s  %s  %s bytes\n' "$(sha256sum "$f" | awk '{print $1}')" "$(basename "$f")" "$(stat -c%s "$f")"
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" \
+              --title "Linux aarch64 ONNX Runtime ${ORT_VERSION} (WebGPU, glibc 2.28) and pgvector ${PGVECTOR_VERSION}" \
+              --notes "ONNX Runtime ${ORT_VERSION} for Linux aarch64 with built-in WebGPU/Vulkan (--no_telemetry, glibc 2.28 floor), plus pgvector ${PGVECTOR_VERSION} for PostgreSQL ${PG_VERSION}."
+          fi
+          gh release upload "$TAG" "$OUT"/*.tar.zst "$OUT"/*.zip "$OUT/SHA256SUMS.txt" --clobber
