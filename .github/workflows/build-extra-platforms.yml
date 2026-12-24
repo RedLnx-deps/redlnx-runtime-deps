@@ -32,7 +32,7 @@ jobs:
   build-macos-intel:
     name: Build macOS Intel (x86_64) ORT + pgvector
     if: ${{ inputs.target == 'all' || inputs.target == 'macos-intel' }}
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 180
     env:
       ORT_VERSION: ${{ inputs.ort_version }}
@@ -268,6 +268,7 @@ jobs:
             "$WORK/onnxruntime"
 
           python3 "$WORK/onnxruntime/tools/ci_build/build.py" \
+            --allow_running_as_root \
             --config Release \
             --build_shared_lib \
             --no_telemetry \
