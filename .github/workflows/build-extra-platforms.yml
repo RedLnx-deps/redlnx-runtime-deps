@@ -78,7 +78,6 @@ jobs:
             PG_CPPFLAGS="-I$WORK/pg-x64/include/postgresql/server -I$WORK/pg-x64/include/postgresql/internal" \
             OPTFLAGS="-O2 -mmacosx-version-min=14.0" \
             LDFLAGS="-arch x86_64 -mmacosx-version-min=14.0" \
-            LDFLAGS_SL="-arch x86_64 -mmacosx-version-min=14.0" \
             with_llvm=no \
             -j"$(sysctl -n hw.ncpu)" \
             all
@@ -195,7 +194,6 @@ jobs:
       ORT_VERSION: ${{ inputs.ort_version }}
       PG_VERSION: ${{ inputs.pg_version }}
       PGVECTOR_VERSION: ${{ inputs.pgvector_version }}
-      PATH: /opt/python/cp312-cp312/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
     steps:
       - name: Checkout runtime deps repo
@@ -204,10 +202,13 @@ jobs:
       - name: Install build tools in manylinux_2_28_aarch64
         run: |
           set -euo pipefail
+          echo "/opt/python/cp312-cp312/bin" >> "$GITHUB_PATH"
+          export PATH="/opt/python/cp312-cp312/bin:$PATH"
           dnf install -y zstd patchelf zip curl
           dnf clean all
           pip install --no-cache-dir cmake ninja
           uname -a
+          which g++
           g++ --version
           python3 --version
           cmake --version
