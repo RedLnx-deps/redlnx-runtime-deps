@@ -362,9 +362,9 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
+          if ! gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "${GITHUB_REPOSITORY}" \
               --title "Linux aarch64 ONNX Runtime ${ORT_VERSION} (WebGPU, glibc 2.28) and pgvector ${PGVECTOR_VERSION}" \
               --notes "ONNX Runtime ${ORT_VERSION} for Linux aarch64 with built-in WebGPU/Vulkan (--no_telemetry, glibc 2.28 floor), plus pgvector ${PGVECTOR_VERSION} for PostgreSQL ${PG_VERSION}."
           fi
-          gh release upload "$TAG" "$OUT"/*.tar.zst "$OUT"/*.zip "$OUT/SHA256SUMS.txt" --clobber
+          gh release upload "$TAG" --repo "${GITHUB_REPOSITORY}" "$OUT"/*.tar.zst "$OUT"/*.zip "$OUT/SHA256SUMS.txt" --clobber
