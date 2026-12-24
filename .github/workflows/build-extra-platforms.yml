@@ -227,12 +227,13 @@ jobs:
 
           git clone --depth 1 --branch "v${PGVECTOR_VERSION}" https://github.com/pgvector/pgvector.git "$WORK/pgvector"
 
-          make -C "$WORK/pgvector" \
-            PG_CONFIG="$WORK/pg/bin/pg_config" \
-            OPTFLAGS="-O2" \
-            with_llvm=no \
-            -j"$(nproc)" \
-            all
+          gcc -fPIC -shared -O2 -ftree-vectorize -fassociative-math -fno-signed-zeros -fno-trapping-math \
+            -I"$WORK/pg/include/postgresql/server" \
+            -I"$WORK/pg/include/postgresql/internal" \
+            "$WORK/pgvector/src/"*.c \
+            -o "$WORK/pgvector/vector.so" \
+            -lm
+          cp "$WORK/pgvector/sql/vector.sql" "$WORK/pgvector/sql/vector--${PGVECTOR_VERSION}.sql"
 
           file "$WORK/pgvector/vector.so"
           MAX_GLIBC="$(objdump -T "$WORK/pgvector/vector.so" | grep -oE 'GLIBC_[0-9]+\.[0-9]+' | sed 's/GLIBC_//' | sort -V | tail -n 1)"
